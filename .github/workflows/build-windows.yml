@@ -53,8 +53,7 @@ jobs:
           npx electron-builder --win zip --x64 --publish never
           $nsisExe = "C:\Program Files (x86)\NSIS\makensis.exe"
           if (-not (Test-Path $nsisExe)) {
-            choco install nsis -y
-            $nsisExe = "makensis"
+            choco install nsis -y --no-progress
           }
           & $nsisExe /V2 scripts\installer.nsi
           Get-ChildItem dist-release
