@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-release/
+resources/bin/*.exe
+*.log
+.DS_Store

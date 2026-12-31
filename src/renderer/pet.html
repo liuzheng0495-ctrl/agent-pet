@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' file: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+  />
+  <title>AgentPet</title>
+  <link rel="stylesheet" href="./pet.css" />
+</head>
+<body>
+  <div id="pet-root">
+    <!-- Expandable Floating Task Popover + Speech Bubble -->
+    <div id="hud-zone" class="hud-zone">
+      <!-- Urgent / Notification Speech Bubble -->
+      <div id="speech-bubble" class="speech-bubble hidden">
+        <div class="bubble-header">
+          <span id="bubble-source" class="source-tag">Antigravity</span>
+          <span id="bubble-status" class="status-label">需要你交互</span>
+          <button id="bubble-close" class="icon-close" title="收起气泡">×</button>
+        </div>
+        <div id="bubble-title" class="bubble-title">等待确认...</div>
+        <div id="bubble-detail" class="bubble-detail">点击跳转到对应对话</div>
+        <div class="bubble-actions">
+          <button id="bubble-jump-btn" class="jump-btn">立即跳转对话 ↗</button>
+        </div>
+      </div>
+
+      <!-- Expandable Mini Task List -->
+      <div id="mini-task-drawer" class="mini-task-drawer hidden">
+        <div class="drawer-head">
+          <span>实时任务列表</span>
+          <div class="drawer-head-actions">
+            <button id="open-full-panel-btn" class="link-btn" title="打开完整控制面板">控制中心</button>
+            <button id="close-drawer-btn" class="icon-close">×</button>
+          </div>
+        </div>
+        <div id="mini-task-items" class="mini-task-items"></div>
+      </div>
+
+      <!-- Compact Summary Status Pill -->
+      <div id="status-pill-bar" class="status-pill-bar hidden">
+        <button id="pill-summary-btn" class="pill-summary-btn" title="点击展开/收起任务列表">
+          <span id="pill-dot" class="pill-dot"></span>
+          <span id="pill-text">待命中</span>
+        </button>
+        <button id="pill-panel-btn" class="pill-gear-btn" title="打开控制面板 (也可右键桌宠)">⚙</button>
+      </div>
+    </div>
+
+    <!-- Animated Pet Sprite Stage -->
+    <div id="sprite-stage" class="sprite-stage">
+      <canvas id="pet-canvas" width="192" height="208"></canvas>
+      <img id="single-img-pet" class="single-img-pet hidden" alt="桌宠" draggable="false" />
+    </div>
+  </div>
+
+  <script src="./pet-renderer.js"></script>
+</body>
+</html>

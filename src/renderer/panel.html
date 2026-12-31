@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' file: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+  />
+  <title>AgentPet 桌宠助手 · 任务与控制中心</title>
+  <link rel="stylesheet" href="./panel.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Draggable Titlebar -->
+    <header class="titlebar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">AgentPet 桌宠助手</span>
+        <span class="brand-sub">Codex &amp; Antigravity 实时守护</span>
+      </div>
+      <div class="titlebar-actions">
+        <button id="demo-btn" class="ghost-chip" title="模拟触发一套进行中→待交互→已完成提醒">▶ 模拟提醒</button>
+        <button id="close-panel-btn" class="win-close-btn" title="隐藏面板">×</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="tasks">
+        实时任务
+        <span id="nav-badge" class="nav-badge hidden">0</span>
+      </button>
+      <button class="tab-btn" data-tab="pets">宠物形象</button>
+      <button class="tab-btn" data-tab="hooks">双端接入</button>
+      <button class="tab-btn" data-tab="settings">偏好设置</button>
+    </nav>
+
+    <!-- Toast Banner -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+
+    <!-- Main Tab Views -->
+    <main class="tab-content">
+      <!-- TAB 1: TASKS -->
+      <section id="tab-tasks" class="tab-pane active">
+        <div class="stats-grid">
+          <div class="stat-card amber">
+            <div id="stat-waiting" class="stat-num">0</div>
+            <div class="stat-label">需要你交互</div>
+          </div>
+          <div class="stat-card blue">
+            <div id="stat-running" class="stat-num">0</div>
+            <div class="stat-label">正在进行</div>
+          </div>
+          <div class="stat-card green">
+            <div id="stat-done" class="stat-num">0</div>
+            <div class="stat-label">处理结束</div>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="filter-pills">
+            <button class="filter-pill active" data-filter="all">全部</button>
+            <button class="filter-pill" data-filter="needs_input">需交互</button>
+            <button class="filter-pill" data-filter="antigravity">Antigravity</button>
+            <button class="filter-pill" data-filter="codex">Codex</button>
+          </div>
+          <button id="clear-finished-btn" class="subtle-btn">清理已结束</button>
+        </div>
+
+        <div id="task-list" class="task-list"></div>
+      </section>
+
+      <!-- TAB 2: PETS / WARDROBE -->
+      <section id="tab-pets" class="tab-pane">
+        <div class="preview-card">
+          <div class="preview-stage">
+            <canvas id="preview-canvas" width="192" height="208"></canvas>
+            <img id="preview-single-img" class="preview-single-img hidden" alt="预览" />
+          </div>
+          <div class="preview-meta">
+            <div class="preview-title-row">
+              <h3 id="preview-pet-name">墨竹</h3>
+              <span id="preview-pet-badge" class="tag-pill">V2 · 16向眼神</span>
+            </div>
+            <p id="preview-pet-desc" class="preview-desc">内置默认形象</p>
+            <div class="anim-tester-label">点击测试动作状态：</div>
+            <div id="anim-chip-bar" class="anim-chip-bar">
+              <button class="anim-chip active" data-anim="idle">待机</button>
+              <button class="anim-chip" data-anim="running">进行中</button>
+              <button class="anim-chip" data-anim="waiting">待交互</button>
+              <button class="anim-chip" data-anim="review">待审阅</button>
+              <button class="anim-chip" data-anim="jumping">完成跳跃</button>
+              <button class="anim-chip" data-anim="waving">挥手</button>
+              <button class="anim-chip" data-anim="failed">出错</button>
+              <button class="anim-chip" data-anim="running-right">右散步</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header-row">
+          <span>已安装形象（兼容 Codex .petpack / V1 / V2 / GIF）</span>
+          <div class="import-btns">
+            <button id="import-file-btn" class="primary-sm-btn">+ 导入宠物包/图集</button>
+            <button id="import-folder-btn" class="subtle-btn">+ 文件夹</button>
+          </div>
+        </div>
+
+        <div id="pet-grid" class="pet-grid"></div>
+      </section>
+
+      <!-- TAB 3: HOOKS & MONITOR -->
+      <section id="tab-hooks" class="tab-pane">
+        <div class="info-box">
+          <div class="info-box-title">双通道实时监听架构已启用</div>
+          <div class="info-box-text">
+            1. <strong>原生生命周期 Hook（毫秒级推送）</strong>：内置零依赖 <code>pet-hook.exe</code>，对方电脑无需安装 Node.js 或 Python。<br />
+            2. <strong>本地会话日志兜底（File Watcher）</strong>：自动扫描 Antigravity <code>brain</code> 与 Codex <code>.codex/sessions</code> 目录，中途启动桌宠也能识别活跃对话。
+          </div>
+        </div>
+
+        <div class="hook-cards">
+          <div class="hook-card">
+            <div class="hook-card-top">
+              <div>
+                <div class="hook-client-title">Antigravity 桌面端</div>
+                <div id="ag-hook-path" class="hook-path">~/.gemini/config/hooks.json</div>
+              </div>
+              <span id="ag-hook-badge" class="hook-status-badge">检测中</span>
+            </div>
+            <div class="hook-card-foot">
+              <span>监听事件：启动 / 工具执行 / 提问交互 / 结束 / 报错</span>
+              <button id="open-ag-dir-btn" class="subtle-btn">打开配置目录</button>
+            </div>
+          </div>
+
+          <div class="hook-card">
+            <div class="hook-card-top">
+              <div>
+                <div class="hook-client-title">Codex 桌面端</div>
+                <div id="cx-hook-path" class="hook-path">~/.codex/hooks.json</div>
+              </div>
+              <span id="cx-hook-badge" class="hook-status-badge">检测中</span>
+            </div>
+            <div class="hook-card-foot">
+              <span>监听事件：提交指令 / 工具调用 / 权限审批请求 / 完成 / 中断</span>
+              <button id="open-cx-dir-btn" class="subtle-btn">打开配置目录</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <strong>提示：</strong>首次写入 Codex <code>hooks.json</code> 后，若 Codex 弹出 Hook 信任确认（或输入 <code>/hooks</code>），点击信任一次即可生效；在此之前本地会话日志监听也会自动提供兜底提醒。
+        </div>
+
+        <div class="hook-actions-row">
+          <button id="reinstall-hooks-btn" class="primary-btn">一键配置 / 修复双端监听</button>
+          <button id="uninstall-hooks-btn" class="danger-outline-btn">移除 Hook 配置</button>
+        </div>
+
+        <div id="server-meta-line" class="server-meta-line">本地监听端口: 127.0.0.1:47821</div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title">点击任务时的跳转方式</div>
+              <div class="setting-desc">由于桌面端未公开外部 URL 深链接，可通过原生前置窗口 + 自动填入 Ctrl+K 搜索快速定位指定对话</div>
+            </div>
+            <select id="set-jump-mode" class="select-input">
+              <option value="focus_and_search">唤起窗口 + Ctrl+K 填入对话搜索词 (推荐)</option>
+              <option value="focus_and_enter">唤起窗口 + Ctrl+K 搜索并自动回车打开</option>
+              <option value="focus_only">仅将对应客户端窗口切到最前台</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title">桌宠显示尺寸</div>
+              <div class="setting-desc">调整桌面上宠物的缩放比例</div>
+            </div>
+            <select id="set-pet-scale" class="select-input">
+              <option value="0.5">小巧 (0.5x)</option>
+              <option value="0.75">适中 (0.75x)</option>
+              <option value="0.85">标准 (0.85x)</option>
+              <option value="1">原大 (1.0x)</option>
+              <option value="1.25">特大 (1.25x)</option>
+            </select>
+          </div>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">保持桌宠窗口始终置顶</div>
+              <div class="setting-desc">空白区域自动鼠标穿透，不会遮挡你写代码或点击下层窗口</div>
+            </div>
+            <input type="checkbox" id="set-always-on-top" />
+          </label>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">空闲时在桌面自动散步</div>
+              <div class="setting-desc">当有任务进行或需要你交互时会自动停下专注守候</div>
+            </div>
+            <input type="checkbox" id="set-auto-walk" />
+          </label>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">V2 眼神跟随鼠标方向</div>
+              <div class="setting-desc">移动鼠标时，支持 V2 图集的宠物会朝鼠标所在的 16 个方向转头张望</div>
+            </div>
+            <input type="checkbox" id="set-gaze" />
+          </label>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">显示头顶悬浮任务状态胶囊</div>
+              <div class="setting-desc">有任务运行或待交互时在桌宠头顶显示快捷状态条</div>
+            </div>
+            <input type="checkbox" id="set-floating-hud" />
+          </label>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">水平镜像翻转形象</div>
+              <div class="setting-desc">切换宠物默认朝向，不影响文字气泡阅读</div>
+            </div>
+            <input type="checkbox" id="set-flip" />
+          </label>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">任务待交互 / 完成时播放提示音</div>
+              <div class="setting-desc">使用区分明显的柔和清脆双音铃声提醒</div>
+            </div>
+            <input type="checkbox" id="set-sound" />
+          </label>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title">提示音音量</div>
+            </div>
+            <input type="range" id="set-volume" min="0" max="1" step="0.05" class="range-input" />
+          </div>
+
+          <label class="setting-row-toggle">
+            <div>
+              <div class="setting-title">启动时自动校验并配置双端 Hook</div>
+              <div class="setting-desc">确保移动程序位置或发给他人安装后开机即自动监听</div>
+            </div>
+            <input type="checkbox" id="set-auto-hooks" />
+          </label>
+
+          <div class="setting-actions-foot">
+            <button id="summon-pet-btn" class="subtle-btn">📍 召唤桌宠回主屏幕下方</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./panel-renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "id": "mozhu",
+  "displayName": "墨竹",
+  "description": "内置默认小熊猫桌宠，实时监听 Codex 与 Antigravity 任务状态。",
+  "spritesheetPath": "spritesheet.webp",
+  "spriteVersionNumber": 2,
+  "gazeAnchor": {
+    "x": 0.5,
+    "y": 0.44
+  }
+}

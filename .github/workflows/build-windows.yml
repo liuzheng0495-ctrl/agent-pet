@@ -1,0 +1,50 @@
+name: Build Windows Desktop Pet
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Win32 native helpers
+        working-directory: native-win32
+        run: |
+          go build -ldflags="-s -w" -o ../resources/bin/pet-hook.exe ./cmd/pet-hook
+          go build -ldflags="-s -w" -o ../resources/bin/pet-win32.exe ./cmd/pet-win32
+
+      - name: Install dependencies & test
+        run: |
+          npm install
+          npm run typecheck
+          npm run build:js
+          npm test
+
+      - name: Package Windows Installer & Portable Zip
+        run: |
+          npx electron-builder --win zip --x64 --publish never
+          makensis /V2 scripts/installer.nsi
+
+      - name: Upload Windows Installer Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgentPet-Windows-x64
+          path: |
+            dist-release/AgentPet-Setup-*.exe
+            dist-release/AgentPet-Portable-*.zip
